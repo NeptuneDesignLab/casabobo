@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casa BoBo · 3D concept model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: chart-table workstation — 3D model on the left, a captain's panel of layers, levels and systems on the right; stacks on phones. */
+:root{
+  --bg:#e9eff1; --panel:#f7fafb; --fg:#10242e; --muted:#557079; --line:#c9d6db;
+  --accent:#a8781f; --sea:#1d6b86; --scene:#dfe9ec; --chip:#e3ecef;
+  --display:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a161c; --panel:#0f1f27; --fg:#d8e6eb; --muted:#8aa5ae; --line:#20363f;
+  --accent:#dba84a; --sea:#4fa6c4; --scene:#0d1c24; --chip:#16303a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0a161c; --panel:#0f1f27; --fg:#d8e6eb; --muted:#8aa5ae; --line:#20363f;
+  --accent:#dba84a; --sea:#4fa6c4; --scene:#0d1c24; --chip:#16303a; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.45}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%;min-height:560px}
+.stage{position:relative;min-width:0;background:var(--scene)}
+#view{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;pointer-events:none}
+.brand{pointer-events:auto;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);border-radius:6px;padding:10px 14px;backdrop-filter:blur(6px)}
+.brand h1{margin:0;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.brand p{margin:4px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.compass{pointer-events:none;margin-left:auto;width:64px;height:64px;opacity:.85}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:4px;white-space:nowrap;transform:translate(-50%,-140%);display:none}
+.card{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.card h2{margin:0 26px 6px 0;font-size:16px;font-weight:600;text-wrap:balance}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.card p{margin:0;font-size:13px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:10px 0 0;font-size:12.5px}
+.card dt{color:var(--muted);font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding-top:1px}
+.card dd{margin:0;font-variant-numeric:tabular-nums}
+.x{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:4px}
+.pill{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--fg);display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding-block:18px 28px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px;min-width:0}
+.sec h3{margin:0 0 8px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.layer{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:5px;padding:6px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.layers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.layer{display:flex;align-items:center;gap:8px;text-align:left}
+.layer[aria-pressed="false"]{opacity:.45}
+.layer .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:2px}
+.item{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;font-size:13px;background:transparent;border:0;border-radius:4px;padding:6px 6px;color:var(--fg);cursor:pointer}
+.item:hover,.item[aria-current="true"]{background:var(--chip)}
+.item .ph{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.item.dim{opacity:.35}
+.note{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.levelname{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:62vh;min-height:380px}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  .compass{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage">
+    <canvas id="view" aria-label="3D model of the Soto house. Drag to rotate, scroll or pinch to zoom, click a marker for details."></canvas>
+    <div class="hud">
+      <div class="brand">
+        <h1>Casa BoBo</h1>
+        <p>Concept model · 300 m² · 4 levels · not to scale</p>
+        <p><a href="/" style="color:var(--sea);font-weight:600;text-decoration:none;pointer-events:auto">← Back to Casa BoBo</a></p>
+      </div>
+      <svg class="compass" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <path d="M32 6 L37 32 L32 58 L27 32 Z" fill="var(--accent)"/>
+        <path d="M6 32 L32 27 L58 32 L32 37 Z" fill="currentColor" fill-opacity=".35"/>
+        <text x="32" y="16" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" fill="currentColor">SEA</text>
+      </svg>
+    </div>
+    <div class="tip" id="tip"></div>
+    <div class="card" id="card" hidden>
+      <button class="x" id="close" aria-label="Close details">×</button>
+      <h2 id="cName"></h2>
+      <div class="meta" id="cMeta"></div>
+      <p id="cSpec"></p>
+      <dl>
+        <dt>Where</dt><dd id="cWhere"></dd>
+        <dt>Who</dt><dd id="cWho"></dd>
+        <dt>Cost</dt><dd id="cCost"></dd>
+      </dl>
+    </div>
+  </div>
+
+  <aside>
+    <div class="sec">
+      <h3>View</h3>
+      <div class="seg" id="viewSeg">
+        <button id="vRender" aria-pressed="true">Render</button>
+        <button id="vCad" aria-pressed="false">CAD lines</button>
+        <button id="vReset">Reset camera</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Cut away to level</h3>
+      <div class="seg" id="levelSeg"></div>
+    </div>
+    <div class="sec">
+      <h3>Systems</h3>
+      <div class="layers" id="layers"></div>
+    </div>
+    <div class="sec">
+      <h3>Phase</h3>
+      <div class="seg" id="phaseSeg"></div>
+    </div>
+    <div class="sec">
+      <h3>Everything in the model</h3>
+      <div class="list" id="list"></div>
+    </div>
+    <p class="note">Concept model built from the Soto Pi Station plan. Layout, sizes and room positions are placeholders until the real floor plans are measured in. Costs are rough euro ranges, not quotes.</p>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const LAYERS = {
+  smart:   {name:"Smart home", color:0x2f8fd0, css:"#2f8fd0"},
+  energy:  {name:"Energy",     color:0xe0a21b, css:"#e0a21b"},
+  water:   {name:"Water & gas",color:0x18a99a, css:"#18a99a"},
+  security:{name:"Security",   color:0xd2493a, css:"#d2493a"},
+  outdoor: {name:"Outdoor",    color:0x5aa04a, css:"#5aa04a"},
+  interior:{name:"Interior",   color:0x9a6cc8, css:"#9a6cc8"},
+  marine:  {name:"Boat & berth",color:0x2bb3d6, css:"#2bb3d6"}
+};
+const LEVELS = [
+  {id:0,name:"Ground"},{id:1,name:"Living"},{id:2,name:"Bedrooms"},{id:3,name:"Rooftop"}
+];
+// level -1 = site (always shown)
+const SYS = [
+  {id:"pi",l:"smart",lv:0,ph:1,name:"Raspberry Pi + Home Assistant",where:"Ground floor utility room, rack",who:"You, Aaron or Ashland",cost:"€300–700 with UPS and SSD",spec:"Pi 5 8GB, Home Assistant OS, Zigbee stick, AI HAT+ for camera detection, UPS. The brain for the house, boat and morning message.",p:[-3.9,1.3,-3.0]},
+  {id:"wind",l:"smart",lv:3,ph:1,name:"Wind and weather station",where:"Pole on the rooftop bedroom roof",who:"You or the mason",cost:"€190–220 (with gateway)",spec:"Ecowitt WS90 ultrasonic wind, gusts, direction, rain, temperature; GW2000 gateway with barometer. Feeds the compass rose and auto shade.",p:[-4.5,14.8,-3.3]},
+  {id:"starlink",l:"smart",lv:3,ph:2,name:"Starlink backup internet",where:"Rooftop bedroom roof",who:"You",cost:"€500–750 + plan",spec:"Standard dish with dual-connection router: fibre first, Starlink takes over automatically.",p:[-1.2,12.6,-2.8]},
+  {id:"screens",l:"smart",lv:1,ph:2,name:"Wall tablets and switch panels",where:"Kitchen, living, entrance; panels in every room",who:"Electrician",cost:"€2,000–3,900",spec:"3 flush 10–11\" tablets, about 8 Sonoff NSPanel Pro switch panels, 3 voice speakers.",p:[0.6,4.6,-3.6]},
+  {id:"solar",l:"energy",lv:3,ph:1,name:"Solar panels 8–12 kWp",where:"Rooftop bedroom roof and pergola louvres",who:"Solar installer",cost:"€10,000–18,000",spec:"Monocrystalline array with battery-ready hybrid inverter and blackout backup.",p:[-2.5,12.9,-0.6]},
+  {id:"battery",l:"energy",lv:0,ph:2,name:"Home battery 15–20 kWh",where:"Ground floor utility room",who:"Solar installer",cost:"€10,000–18,000",spec:"LiFePO4, Victron or Tesla Powerwall 3. Keeps the house running in a blackout.",p:[-4.4,1.0,-2.0]},
+  {id:"hp",l:"energy",lv:3,ph:3,name:"Heat pump (aerotermia)",where:"Roof terrace corner",who:"HVAC installer",cost:"€25,000–40,000 with floors",spec:"Air-to-water heat pump for floor heating, floor cooling and all hot water.",p:[4.2,9.6,-3.1]},
+  {id:"buffer",l:"energy",lv:0,ph:2,name:"Thermal buffer tank 1,000 L",where:"Ground floor utility room",who:"HVAC installer",cost:"€1,500–3,000",spec:"Stores midday solar as heat: about 35 kWh in 1,000 L warmed 30°C. Released through the floors at night.",p:[-2.6,1.4,-3.0]},
+  {id:"floor",l:"energy",lv:1,ph:3,name:"Underfloor heating and cooling",where:"All four levels",who:"HVAC installer + the mason",cost:"in heat pump line",spec:"Pipes in screed with a thermostat per room and dew-point control. The screed itself stores about 33 kWh of heat.",p:[1.5,3.15,1.5]},
+  {id:"filter",l:"water",lv:0,ph:1,name:"Water filtration line",where:"Water entry, ground floor",who:"Fontanero",cost:"€2,000–4,500 over 3 phases",spec:"Sediment + carbon (Phase 1), softener + UV (Phase 2), kitchen reverse osmosis (Phase 3). Next item to resolve: water test.",p:[-1.6,1.0,-3.2]},
+  {id:"tank",l:"water",lv:-1,ph:2,name:"Water tank (aljibe)",where:"Side of the house, shaded",who:"Fontanero",cost:"€700–1,700 with pump",spec:"1,000–3,000 L food-grade opaque tank, float valve from mains, pressure pump, level sensor.",p:[-6.8,1.2,-1.5]},
+  {id:"gas",l:"water",lv:-1,ph:1,name:"Gas locker and shut-off",where:"Under the outdoor cooking station",who:"Instalador autorizado",cost:"€600–1,500",spec:"Ventilated locker, leak detector with automatic solenoid valve, Mopeka level sensors.",p:[-1.2,0.4,7.2]},
+  {id:"cam",l:"security",lv:-1,ph:1,name:"Outdoor cameras",where:"Gate, entrances, garden, pontoon",who:"Electrician",cost:"€400–600",spec:"4 Reolink 4K PoE cameras with people detection (Frigate). Local recording, no cloud.",p:[5.2,2.8,3.9]},
+  {id:"door",l:"security",lv:0,ph:1,name:"Video doorbell and smart lock",where:"Front door",who:"Electrician, locksmith",cost:"€350–550",spec:"Reolink Video Doorbell PoE + Nuki lock with codes for staff and guests.",p:[1.0,1.6,-3.95]},
+  {id:"alarm",l:"security",lv:1,ph:1,name:"Alarm sensors",where:"Every outside door and window",who:"You",cost:"€700–1,200",spec:"Zigbee door, window and motion sensors, siren, smoke, CO and leak detectors. Auto-arms when the family leaves.",p:[-5.1,4.4,1.0]},
+  {id:"rose",l:"outdoor",lv:-1,ph:2,name:"Compass Rose Entrance",where:"Entrance path",who:"Marble workshop + the mason",cost:"€2,150–6,300",spec:"1.2–1.5 m marble and brass rose with LED channels: glows amber for Levante, blue for Poniente, red rim on storm days.",p:[1.0,0.3,-5.6]},
+  {id:"bell",l:"outdoor",lv:0,ph:3,name:"Ship's bell doorbell",where:"Beside the front door",who:"The mason, electrician",cost:"€130–370",spec:"Brass bell with a 12V striker: rings on doorbell press, a different pattern per person.",p:[2.2,2.1,-4.0]},
+  {id:"lights",l:"outdoor",lv:-1,ph:3,name:"Leading lights",where:"Gate to door",who:"Electrician",cost:"€500–1,500",spec:"Low bollard lights that switch on in sequence as a family phone approaches.",p:[0.0,0.9,-8.0]},
+  {id:"front",l:"outdoor",lv:-1,ph:1,name:"Front planting and wind wall",where:"Street side",who:"Gardener, cerrajería",cost:"€3,000–10,000",spec:"Pittosporum and Elaeagnus screen, olives and fan palms in heavy pots, jasmine on stainless trellis, drip irrigation.",p:[-3.2,1.8,-7.4]},
+  {id:"deck",l:"outdoor",lv:1,ph:1,name:"Balcony cockpit deck",where:"Living level, sea side",who:"The mason, glazier, cerrajería",cost:"€50,100 over 3 phases",spec:"Teak or composite deck, 316 stainless posts with teak cap rail and frameless glass.",p:[-1.0,3.4,5.6]},
+  {id:"pergola",l:"outdoor",lv:1,ph:2,name:"Bioclimatic pergola + ZIP screens",where:"Over the balcony",who:"Pergola installer",cost:"€9,200–26,000",spec:"Rotating louvres that close in rain and retract-protect in gusts; ZIP screens on the windward side.",p:[0.0,5.9,5.0]},
+  {id:"swing",l:"outdoor",lv:1,ph:2,name:"Swing bed and sleeper sofa",where:"Under the pergola",who:"Supplier, the mason (anchors)",cost:"€3,500–14,000",spec:"Hanging daybed on marine rope with tie-down; outdoor sofa that folds flat for nights outside.",p:[3.4,4.2,5.2]},
+  {id:"herbs",l:"outdoor",lv:1,ph:1,name:"Balcony herb garden",where:"Sunny edge of the balcony",who:"You, Aaron or Ashland",cost:"€700–1,600",spec:"3 raised planters, cat-safe herbs (rosemary, thyme, basil, sage), drip irrigation and soil sensors.",p:[0.5,3.8,6.0]},
+  {id:"kitchen_out",l:"outdoor",lv:-1,ph:2,name:"Outdoor cooking station",where:"Ground terrace, sea side",who:"The mason, stone workshop",cost:"€20,100 over 3 phases",spec:"Dekton counter, gas grill, paella burner, plancha, kamado, sink, fridge, wind screen.",p:[-2.6,1.4,7.2]},
+  {id:"wood",l:"outdoor",lv:-1,ph:3,name:"Firewood store",where:"Garden, a few metres from the house",who:"Carpenter or the mason",cost:"€300–1,500",spec:"Raised slatted store with roof for seasoned encina and olive.",p:[-6.6,1.3,6.2]},
+  {id:"figs",l:"outdoor",lv:-1,ph:1,name:"Fig trees + soil sensors",where:"Garden",who:"You",cost:"€60 sensors",spec:"1 black and 2 green figs planted Oct 19, one Ecowitt WH51 soil sensor each.",p:[6.8,1.8,5.0]},
+  {id:"fire",l:"interior",lv:0,ph:1,name:"Wood fireplace",where:"Ground floor",who:"Gas installer, deshollinador, the mason",cost:"€1,500–6,000",spec:"Gas burner removed, chimney swept and lined, open fire or insert (or a masonry heater), stone hearth. Ask Manolo first.",p:[4.6,1.1,0.8]},
+  {id:"bar",l:"interior",lv:0,ph:2,name:"Bar nook",where:"Dining room corner",who:"The mason, electrician",cost:"€2,000–5,000",spec:"Two cabinets removed; Dekton counter, lit glass shelves, wine fridge, \"Bar\" lighting scene.",p:[-4.3,1.2,2.8]},
+  {id:"glass",l:"interior",lv:1,ph:1,name:"Kitchen glass block wall",where:"Living level kitchen",who:"The mason",cost:"€150–300 per m²",spec:"Clear or frosted blocks with reinforcement; insulated blocks on outside walls.",p:[-0.6,4.6,-2.0]},
+  {id:"kitchen",l:"interior",lv:1,ph:2,name:"Kitchen tops, shelves, induction",where:"Living level",who:"Stone workshop, the mason",cost:"€3,000–9,000",spec:"Dekton or Silestone tops, Andalusian niches and floating shelves with galley lips, induction hob.",p:[-2.8,4.1,0.2]},
+  {id:"nav",l:"interior",lv:2,ph:2,name:"Nav station",where:"Study, bedroom level",who:"Carpenter + you",cost:"€1,000–3,000",spec:"Chart desk with screen for charts, AIS, weather and boat status, plus VHF radio.",p:[-4.0,7.2,2.6]},
+  {id:"roomtop",l:"interior",lv:3,ph:1,name:"Rooftop bedroom (5th bedroom)",where:"Rooftop",who:"The mason + architect",cost:"€40,000–90,000",spec:"Half room made a full en-suite bedroom. Made liveable first for the mason, luxury finish last.",p:[-2.5,10.6,-1.2]},
+  {id:"pool",l:"interior",lv:3,ph:3,name:"Roof terrace plunge pool",where:"Roof terrace",who:"Pool builder + the mason",cost:"€40,000–100,000",spec:"Plunge pool or spa after the engineer's approval and licence.",p:[2.6,9.8,1.6]},
+  {id:"lift",l:"interior",lv:2,ph:3,name:"Home lift, 4 stops",where:"Through all levels",who:"Certified lift installer",cost:"€25,000–60,000",spec:"Residential lift to every level including the rooftop. A key value lever for a 4-level house.",p:[4.0,7.5,-2.8]},
+  {id:"boat",l:"marine",lv:-1,ph:1,name:"Boat Pi and sensors",where:"Berth",who:"Marine installer, Aaron or Ashland",cost:"€900–1,500",spec:"OpenPlotter Pi, PiCAN-M, bilge alarm, battery monitor, cabin sensors; reports to the house.",p:[-3.6,1.6,15.5]},
+  {id:"pwc",l:"marine",lv:-1,ph:0,name:"Two wave runners on floating docks",where:"Berth",who:"Dock installer",cost:"€27,500–34,500",spec:"Used Yamaha VX or Sea-Doo GTI at about €10,000 each, two drive-on docks, pedestal, trackers. Marina permission first.",p:[3.0,0.4,13.6]}
+];
+
+const $ = s => document.querySelector(s);
+const canvas = $("#view"), stage = $("#stage");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42,1,0.1,400);
+const HOME = {pos:new THREE.Vector3(24,19,26), tgt:new THREE.Vector3(0,5,2)};
+camera.position.copy(HOME.pos);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.target.copy(HOME.tgt); controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.49;
+controls.minDistance = 6; controls.maxDistance = 90;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 0.75));
+const sun = new THREE.DirectionalLight(0xfff2dd, 0.8); sun.position.set(18,30,22); scene.add(sun);
+
+const mats = [];
+function mat(color, opts){ const m = new THREE.MeshStandardMaterial(Object.assign({color, roughness:.8, metalness:0}, opts||{})); mats.push(m); return m; }
+const M = {
+  slab: mat(0xd8d2c6), wall: mat(0xffffff,{transparent:true,opacity:.14,depthWrite:false}),
+  glass: mat(0x9fd3e6,{transparent:true,opacity:.28,depthWrite:false}), sand: mat(0xd9cdb2), pave: mat(0xc9c1b1),
+  water: mat(0x2c7fa0,{roughness:.3,metalness:.1,transparent:true,opacity:.92}), deck: mat(0xa77a4a), teak: mat(0x8a5a2e),
+  steel: mat(0xc8ccd0,{metalness:.6,roughness:.35}), brass: mat(0xc6973a,{metalness:.7,roughness:.35}),
+  dark: mat(0x2b3338), white: mat(0xf2f2ee), solar: mat(0x1d2f4a,{metalness:.4,roughness:.3}), leaf: mat(0x4f7d3a),
+  olive: mat(0x7d8f5a), pot: mat(0xb8a690), fabric: mat(0xe7e1d4), pool: mat(0x48b9d6,{roughness:.2}), stone: mat(0xbdb6a8),
+  hull: mat(0xf4f4f0), navy: mat(0x1f3550), red: mat(0xb43a2e), green: mat(0x2e8a4a), blockg: mat(0xcfe8ef,{transparent:true,opacity:.6})
+};
+const edgeMat = new THREE.LineBasicMaterial({color:0x335566, transparent:true, opacity:.55});
+
+const groups = {site:new THREE.Group()}; scene.add(groups.site);
+LEVELS.forEach(L => { groups[L.id] = new THREE.Group(); scene.add(groups[L.id]); });
+const tagged = []; // {obj, layer, level}
+
+function box(w,h,d,m,x,y,z,parent,layer,edges){
+  const g = new THREE.BoxGeometry(w,h,d), mesh = new THREE.Mesh(g,m);
+  mesh.position.set(x,y,z); (parent||groups.site).add(mesh);
+  if(edges){ const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat); e.position.copy(mesh.position); (parent||groups.site).add(e); if(layer) tagged.push({obj:e,layer}); }
+  if(layer) tagged.push({obj:mesh,layer});
+  return mesh;
+}
+function cyl(rt,rb,h,m,x,y,z,parent,layer,seg){
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||20),m); mesh.position.set(x,y,z);
+  (parent||groups.site).add(mesh); if(layer) tagged.push({obj:mesh,layer}); return mesh;
+}
+function sph(r,m,x,y,z,parent,layer){
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r,18,14),m); mesh.position.set(x,y,z);
+  (parent||groups.site).add(mesh); if(layer) tagged.push({obj:mesh,layer}); return mesh;
+}
+
+/* ---------- Site ---------- */
+box(34,0.2,22,M.pave,0,-0.1,-1.5);             // land from z -12.5 to 9.5
+box(34,0.9,0.4,M.stone,0,-0.45,9.5);            // quay wall
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(80,40), M.water); sea.rotation.x = -Math.PI/2; sea.position.set(0,-0.8,29.7); groups.site.add(sea);
+const grid = new THREE.GridHelper(60,60,0x6a8a96,0x6a8a96); grid.material.transparent = true; grid.material.opacity = .18; grid.position.y = 0.01; grid.visible = false; scene.add(grid);
+// ground terrace (sea side)
+box(12,0.06,5.5,M.stone,0,0.03,6.6);
+// entrance path + gate
+box(1.6,0.05,5.4,M.stone,1,0.03,-6.6);
+box(0.25,1.6,0.25,M.steel,0.05,0.8,-9.3,null,"outdoor"); box(0.25,1.6,0.25,M.steel,1.95,0.8,-9.3,null,"outdoor");
+
+/* ---------- House levels ---------- */
+const W=10, D=7.5, H=3;
+for(let L=0; L<3; L++){
+  const g = groups[L], y0 = L*H;
+  box(W,0.22,D,M.slab,0,y0+0.11,0,g,"structure",true);
+  box(W,H-0.22,D,M.wall,0,y0+1.6,0,g,"structure",true);
+}
+// rooftop level slab + bedroom box
+const R = groups[3];
+box(W,0.22,D,M.slab,0,9.11,0,R,"structure",true);
+box(5,2.7,5,M.wall,-2.5,10.57,-1.25,R,"structure",true);
+box(5.2,0.18,5.2,M.slab,-2.5,12.0,-1.25,R,"structure",true);
+// roof terrace glass rail
+
+box(5,1.0,0.05,M.glass,2.5,9.7,3.75,R,"structure"); box(0.05,1.0,7.5,M.glass,5,9.7,0,R,"structure");
+box(5,1.0,0.05,M.glass,2.5,9.7,-3.75,R,"structure");
+
+/* lift shaft through all levels */
+for(let L=0; L<4; L++){ box(1.4,H-0.25,1.4,M.glass,4.0,L*H+1.6,-2.8,groups[L],"interior",true); }
+cyl(0.5,0.5,0.06,M.brass,4.0,0.26,-2.8,groups[0],"interior");
+
+/* ---------- Ground floor ---------- */
+const G0 = groups[0];
+// utility room cluster
+box(0.7,1.8,0.6,M.dark,-3.9,1.1,-3.0,G0,"smart");                 // rack
+box(1.0,1.3,0.5,M.white,-4.4,0.9,-2.0,G0,"energy");               // battery
+cyl(0.45,0.45,2.0,M.white,-2.6,1.2,-3.0,G0,"energy");              // buffer tank
+cyl(0.18,0.18,1.1,M.steel,-1.9,0.8,-3.3,G0,"water"); cyl(0.18,0.18,1.1,M.steel,-1.5,0.8,-3.3,G0,"water"); cyl(0.22,0.22,1.3,M.navy,-1.05,0.9,-3.3,G0,"water");
+// front door + bell
+box(1.1,2.2,0.08,M.teak,1.0,1.32,-3.78,G0,"security");
+box(0.08,0.4,0.08,M.red,0.25,1.6,-3.86,G0,"outdoor"); box(0.08,0.4,0.08,M.green,1.75,1.6,-3.86,G0,"outdoor");
+sph(0.16,M.brass,2.2,2.0,-3.95,G0,"outdoor");
+// fireplace
+box(1.6,1.3,0.7,M.stone,4.55,0.87,0.8,G0,"interior"); box(0.9,0.6,0.05,M.dark,4.55,0.75,0.43,G0,"interior");
+box(0.7,2.4,0.6,M.stone,4.55,2.0,0.8,G0,"interior");
+// bar nook
+box(1.8,1.05,0.6,M.stone,-4.0,0.75,3.1,G0,"interior"); box(0.06,1.4,1.5,M.blockg,-4.95,1.6,2.8,G0,"interior");
+
+/* ---------- Living level ---------- */
+const G1 = groups[1], y1 = 3;
+box(2.6,0.95,1.0,M.white,-2.8,y1+0.7,0.2,G1,"interior");          // island
+box(2.7,0.05,1.1,M.stone,-2.8,y1+1.2,0.2,G1,"interior");          // top
+box(3.8,0.9,0.6,M.white,-3.0,y1+0.67,-3.4,G1,"interior");          // back counter
+// glass block wall
+for(let i=0;i<8;i++) for(let j=0;j<6;j++){ box(0.06,0.36,0.36,M.blockg,-0.6,y1+0.45+j*0.38,-3.55+i*0.38,G1,"interior"); }
+box(2.2,0.06,1.2,M.teak,2.0,y1+0.95,1.2,G1,"interior");          // dining table
+box(0.9,0.6,0.04,M.dark,0.6,y1+1.6,-3.68,G1,"smart");             // wall tablet
+// balcony
+box(W,0.18,2.5,M.deck,0,y1+0.09,5.0,G1,"outdoor",true);
+box(W,1.0,0.05,M.glass,0,y1+0.7,6.25,G1,"outdoor"); box(W,0.06,0.14,M.teak,0,y1+1.22,6.25,G1,"outdoor");
+box(0.05,1.0,2.5,M.glass,-5,y1+0.7,5.0,G1,"outdoor"); box(0.05,1.0,2.5,M.glass,5,y1+0.7,5.0,G1,"outdoor");
+for(let i=0;i<6;i++) box(0.07,1.1,0.07,M.steel,-5+i*2,y1+0.7,6.25,G1,"outdoor");
+// pergola posts + louvres
+[[-4.9,6.1],[4.9,6.1]].forEach(p=>box(0.14,2.8,0.14,M.white,p[0],y1+1.5,p[1],G1,"outdoor"));
+box(W,0.14,0.14,M.white,0,y1+2.85,6.1,G1,"outdoor"); box(W,0.14,0.14,M.white,0,y1+2.85,3.85,G1,"outdoor");
+for(let i=0;i<11;i++){ const lv = box(0.32,0.03,2.3,M.white,-4.6+i*0.92,y1+2.88,5.0,G1,"outdoor"); lv.rotation.z = 0.5; }
+// swing bed
+box(1.8,0.16,0.9,M.fabric,3.4,y1+0.75,5.1,G1,"outdoor");
+[[2.6,4.7],[4.2,4.7],[2.6,5.5],[4.2,5.5]].forEach(p=>box(0.02,2.05,0.02,M.steel,p[0],y1+1.8,p[1],G1,"outdoor"));
+// sofa
+box(2.2,0.45,0.9,M.fabric,-3.2,y1+0.4,5.4,G1,"outdoor"); box(2.2,0.45,0.2,M.fabric,-3.2,y1+0.75,5.85,G1,"outdoor");
+// herb planters
+for(let i=0;i<3;i++){ box(1.1,0.4,0.4,M.teak,-0.4+i*1.2,y1+0.38,5.9,G1,"outdoor"); sph(0.22,M.leaf,-0.6+i*1.2,y1+0.7,5.9,G1,"outdoor"); sph(0.2,M.olive,-0.2+i*1.2,y1+0.68,5.9,G1,"outdoor"); }
+box(0.06,0.5,0.7,M.dark,4.85,y1+1.1,4.2,G1,"smart");             // cockpit display
+
+/* ---------- Bedroom level ---------- */
+const G2 = groups[2], y2 = 6;
+box(1.8,0.5,2.1,M.fabric,2.0,y2+0.45,-1.8,G2,"interior"); box(1.8,0.5,2.1,M.fabric,-1.0,y2+0.45,-1.8,G2,"interior");
+box(1.6,0.5,2.0,M.fabric,2.0,y2+0.45,2.0,G2,"interior");
+box(1.6,0.06,0.7,M.teak,-4.0,y2+0.95,2.6,G2,"interior"); box(0.9,0.55,0.04,M.dark,-4.0,y2+1.35,2.95,G2,"interior");
+box(0.06,2.6,3.6,M.wall,0.5,y2+1.5,-1.9,G2,"structure",true);
+
+/* ---------- Rooftop ---------- */
+box(1.6,0.5,2.0,M.fabric,-3.2,9.48,-2.2,R,"interior");
+box(3.0,0.6,2.0,M.stone,2.6,9.5,1.6,R,"interior"); box(2.7,0.08,1.7,M.pool,2.6,9.8,1.6,R,"interior");
+box(1.0,0.8,0.4,M.white,4.2,9.62,-3.1,R,"energy");                 // heat pump unit
+for(let i=0;i<3;i++) for(let j=0;j<2;j++){ const p = box(1.5,0.05,1.0,M.solar,-4.0+i*1.6,12.35,-2.6+j*2.2,R,"energy"); p.rotation.x = 0.35; }
+cyl(0.05,0.05,2.6,M.steel,-4.5,13.4,-3.3,R,"smart"); cyl(0.18,0.18,0.25,M.white,-4.5,14.8,-3.3,R,"smart");
+const dish = cyl(0.32,0.32,0.06,M.white,-1.2,12.35,-2.8,R,"smart"); dish.rotation.x = -0.4;
+
+/* ---------- Outdoor: cooking, wood, front, figs ---------- */
+box(4.0,0.9,0.8,M.stone,-2.6,0.48,7.2,null,"outdoor"); box(4.1,0.05,0.85,M.dark,-2.6,0.95,7.2,null,"outdoor");
+box(1.0,0.12,0.6,M.steel,-3.6,1.03,7.2,null,"outdoor"); sph(0.38,M.green,-0.3,1.3,7.2,null,"outdoor");
+box(0.05,1.0,0.85,M.glass,-4.65,1.45,7.2,null,"outdoor");
+box(2.0,1.4,1.0,M.teak,-6.6,0.7,6.2,null,"outdoor");
+for(let i=0;i<4;i++) cyl(0.08,0.08,1.6,M.deck,-6.6,0.25+i*0.2,6.2,null,"outdoor",8).rotation.z = Math.PI/2;
+// front pots + screen
+const potsX = [-5,-3.8,-2.6,-1.4,3.4,4.6];
+potsX.forEach((x,i)=>{ cyl(0.35,0.28,0.7,M.pot,x,0.35,-7.2,null,"outdoor"); if(i%2===0){ cyl(0.05,0.07,1.0,M.teak,x,1.1,-7.2,null,"outdoor",8); sph(0.55,M.olive,x,1.9,-7.2,null,"outdoor"); } else { cyl(0.32,0.38,1.6,M.leaf,x,1.5,-7.2,null,"outdoor",10); } });
+box(4.4,1.8,0.05,M.steel,-3.2,0.95,-7.9,null,"outdoor"); box(2.4,1.8,0.05,M.steel,4.0,0.95,-7.9,null,"outdoor");
+// compass rose
+cyl(0.75,0.75,0.04,M.stone,1.0,0.07,-5.6,null,"outdoor",40); cyl(0.78,0.78,0.02,M.brass,1.0,0.055,-5.6,null,"outdoor",40);
+const star = box(0.18,0.03,1.4,M.brass,1.0,0.1,-5.6,null,"outdoor"); const star2 = box(1.4,0.03,0.18,M.brass,1.0,0.1,-5.6,null,"outdoor");
+// leading light bollards
+[-6.2,-7.4,-8.6].forEach(z=>{ cyl(0.08,0.08,0.7,M.dark,0.1,0.35,z,null,"outdoor",10); cyl(0.08,0.08,0.7,M.dark,1.9,0.35,z,null,"outdoor",10); });
+// water tank
+cyl(0.8,0.8,1.8,M.navy,-6.8,0.9,-1.5,null,"water");
+// figs
+[[6.6,4.0],[7.6,5.6],[6.2,6.4]].forEach(p=>{ cyl(0.08,0.1,1.2,M.teak,p[0],0.6,p[1],null,"outdoor",8); sph(0.7,M.leaf,p[0],1.6,p[1],null,"outdoor"); });
+// cameras
+[[5.1,2.7,3.8],[-5.1,2.7,-3.8],[1.0,2.2,-9.3],[0.0,1.6,10.8]].forEach(p=>box(0.25,0.15,0.3,M.white,p[0],p[1],p[2],null,"security"));
+
+/* ---------- Berth ---------- */
+box(14,0.18,1.4,M.deck,0,-0.45,11.2,null,"marine");
+box(1.2,0.18,7,M.deck,0.4,-0.45,15.0,null,"marine");
+const hull = box(2.6,1.0,8,M.hull,-3.6,-0.3,15.5,null,"marine"); box(2.0,0.9,3.0,M.white,-3.6,0.6,14.8,null,"marine"); box(2.65,0.12,8.05,M.navy,-3.6,-0.55,15.5,null,"marine");
+const bow = new THREE.Mesh(new THREE.ConeGeometry(1.3,2.2,4), M.hull); bow.rotation.x = Math.PI/2; bow.rotation.y = Math.PI/4; bow.scale.set(1,1,0.5); bow.position.set(-3.6,-0.3,20.6); groups.site.add(bow); tagged.push({obj:bow,layer:"marine"});
+[2.2,3.9].forEach(x=>{ box(1.3,0.25,3.3,M.dark,x,-0.55,13.6,null,"marine"); box(1.1,0.55,3.0,M.white,x,-0.15,13.6,null,"marine"); box(0.5,0.3,0.6,M.navy,x,0.25,13.4,null,"marine"); });
+
+/* ---------- Markers ---------- */
+const markerGroup = new THREE.Group(); scene.add(markerGroup);
+const markers = [];
+const ringGeo = new THREE.RingGeometry(0.34,0.44,28);
+SYS.forEach(s=>{
+  const col = LAYERS[s.l].color;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.24,20,16), new THREE.MeshBasicMaterial({color:col}));
+  m.position.set(s.p[0],s.p[1],s.p[2]); m.userData.sys = s;
+  const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:.55, side:THREE.DoubleSide}));
+  m.add(ring); m.userData.ring = ring;
+  markerGroup.add(m); markers.push(m);
+});
+
+/* ---------- State + UI ---------- */
+const state = { layers:Object.fromEntries(Object.keys(LAYERS).map(k=>[k,true])), level:3, phase:"all", cad:false, sel:null };
+
+function applyVisibility(){
+  LEVELS.forEach(L => groups[L.id].visible = L.id <= state.level);
+  tagged.forEach(t => { if(t.layer==="structure") return; t.obj.visible = !!state.layers[t.layer]; });
+  markers.forEach(m=>{
+    const s = m.userData.sys;
+    const lvOk = s.lv <= state.level;
+    m.visible = state.layers[s.l] && lvOk;
+    const phOk = state.phase==="all" || s.ph===Number(state.phase);
+    m.material.transparent = true; m.material.opacity = phOk ? 1 : 0.18; m.userData.ring.visible = phOk;
+  });
+  document.querySelectorAll(".item").forEach(el=>{
+    const s = SYS.find(x=>x.id===el.dataset.id);
+    const shown = state.layers[s.l] && s.lv <= state.level && (state.phase==="all" || s.ph===Number(state.phase));
+    el.classList.toggle("dim", !shown);
+  });
+}
+
+function setCad(on){
+  state.cad = on;
+  mats.forEach(m=>{ m.wireframe = on && m!==M.wall && m!==M.glass; });
+  grid.visible = on; edgeMat.opacity = on ? .95 : .55;
+  $("#vRender").setAttribute("aria-pressed", String(!on)); $("#vCad").setAttribute("aria-pressed", String(on));
+  setSceneBg();
+}
+
+// level buttons
+const levelSeg = $("#levelSeg");
+[...LEVELS].reverse().forEach(L=>{
+  const b = document.createElement("button"); b.id = "lv"+L.id; b.textContent = L.name;
+  b.setAttribute("aria-pressed", String(L.id===state.level));
+  b.onclick = ()=>{ state.level = L.id; levelSeg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); applyVisibility(); };
+  levelSeg.appendChild(b);
+});
+// layer toggles
+const layersEl = $("#layers");
+Object.entries(LAYERS).forEach(([k,v])=>{
+  const b = document.createElement("button"); b.className = "layer"; b.id = "ly-"+k; b.setAttribute("aria-pressed","true");
+  const n = SYS.filter(s=>s.l===k).length;
+  b.innerHTML = `<span class="dot" style="background:${v.css}"></span>${v.name}<span class="n">${n}</span>`;
+  b.onclick = ()=>{ state.layers[k] = !state.layers[k]; b.setAttribute("aria-pressed", String(state.layers[k])); applyVisibility(); };
+  layersEl.appendChild(b);
+});
+// phase
+const phaseSeg = $("#phaseSeg");
+[["all","All"],["1","Phase 1"],["2","Phase 2"],["3","Phase 3"]].forEach(([v,t])=>{
+  const b = document.createElement("button"); b.id = "ph-"+v; b.textContent = t; b.setAttribute("aria-pressed", String(v===state.phase));
+  b.onclick = ()=>{ state.phase = v; phaseSeg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x===b))); applyVisibility(); };
+  phaseSeg.appendChild(b);
+});
+// list
+const list = $("#list");
+const phLabel = p => p===0 ? "Optional" : "Phase "+p;
+const lvLabel = lv => lv<0 ? "Site" : LEVELS[lv].name;
+Object.keys(LAYERS).forEach(k=>{
+  SYS.filter(s=>s.l===k).forEach(s=>{
+    const b = document.createElement("button"); b.className = "item"; b.dataset.id = s.id; b.id = "it-"+s.id;
+    b.innerHTML = `<span class="dot" style="background:${LAYERS[k].css}"></span><span>${s.name}</span><span class="ph">${lvLabel(s.lv)}</span>`;
+    b.onclick = ()=>select(s.id, true);
+    list.appendChild(b);
+  });
+});
+
+function select(id, fly){
+  const s = SYS.find(x=>x.id===id); if(!s) return;
+  state.sel = id;
+  if(s.lv > state.level){ state.level = Math.max(s.lv, state.level); levelSeg.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x.id==="lv"+state.level))); }
+  if(!state.layers[s.l]){ state.layers[s.l] = true; $("#ly-"+s.l).setAttribute("aria-pressed","true"); }
+  applyVisibility();
+  $("#cName").textContent = s.name;
+  $("#cMeta").innerHTML = `<span class="pill"><span class="dot" style="background:${LAYERS[s.l].css}"></span>${LAYERS[s.l].name}</span><span class="pill">${lvLabel(s.lv)}</span><span class="pill">${phLabel(s.ph)}</span>`;
+  $("#cSpec").textContent = s.spec; $("#cWhere").textContent = s.where; $("#cWho").textContent = s.who; $("#cCost").textContent = s.cost;
+  $("#card").hidden = false;
+  document.querySelectorAll(".item").forEach(el=>el.setAttribute("aria-current", String(el.dataset.id===id)));
+  if(fly) flyTo(new THREE.Vector3(...s.p));
+}
+$("#close").onclick = ()=>{ $("#card").hidden = true; state.sel = null; document.querySelectorAll(".item").forEach(el=>el.setAttribute("aria-current","false")); };
+
+let flight = null;
+function flyTo(target, camPos){
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  const endCam = camPos || target.clone().add(dir.multiplyScalar(13));
+  if(reduce){ controls.target.copy(target); camera.position.copy(endCam); return; }
+  flight = {t:0, fromT:controls.target.clone(), toT:target.clone(), fromC:camera.position.clone(), toC:endCam};
+}
+$("#vRender").onclick = ()=>setCad(false);
+$("#vCad").onclick = ()=>setCad(true);
+$("#vReset").onclick = ()=>flyTo(HOME.tgt.clone(), HOME.pos.clone());
+
+/* picking */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), tip = $("#tip");
+let down = null;
+function pick(ev){
+  const r = canvas.getBoundingClientRect();
+  ptr.x = ((ev.clientX-r.left)/r.width)*2-1; ptr.y = -((ev.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(ptr,camera);
+  const hits = ray.intersectObjects(markers.filter(m=>m.visible), false);
+  return hits.length ? hits[0].object : null;
+}
+canvas.addEventListener("pointermove", ev=>{
+  const m = pick(ev); const r = stage.getBoundingClientRect();
+  if(m){ tip.textContent = m.userData.sys.name; tip.style.left = (ev.clientX-r.left)+"px"; tip.style.top = (ev.clientY-r.top)+"px"; tip.style.display = "block"; canvas.style.cursor = "pointer"; }
+  else { tip.style.display = "none"; canvas.style.cursor = "grab"; }
+});
+canvas.addEventListener("pointerdown", ev=>{ down = {x:ev.clientX,y:ev.clientY}; });
+canvas.addEventListener("pointerup", ev=>{
+  if(!down || Math.hypot(ev.clientX-down.x, ev.clientY-down.y) > 5) return;
+  const m = pick(ev); if(m) select(m.userData.sys.id, true);
+});
+
+/* theme-aware background */
+function setSceneBg(){
+  const cs = getComputedStyle(document.documentElement);
+  const c = state.cad ? (cs.getPropertyValue("--fg").trim() === "#10242e" ? "#e8f1f5" : "#0b1a24") : cs.getPropertyValue("--scene").trim();
+  scene.background = new THREE.Color(c || "#dfe9ec");
+  const dark = cs.getPropertyValue("color-scheme").includes("dark") || cs.getPropertyValue("--fg").trim() !== "#10242e";
+  edgeMat.color.set(dark ? 0x7fb3c6 : 0x335566);
+  grid.material.color.set(dark ? 0x4d7584 : 0x6a8a96);
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", setSceneBg);
+new MutationObserver(setSceneBg).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+function resize(){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+let t0 = performance.now();
+function loop(now){
+  const dt = Math.min((now-t0)/1000, 0.05); t0 = now;
+  if(flight){
+    flight.t = Math.min(1, flight.t + dt/0.9);
+    const e = 1 - Math.pow(1-flight.t, 3);
+    controls.target.lerpVectors(flight.fromT, flight.toT, e);
+    camera.position.lerpVectors(flight.fromC, flight.toC, e);
+    if(flight.t>=1) flight = null;
+  }
+  const pulse = reduce ? 1 : 1 + 0.18*Math.sin(now/380);
+  markers.forEach(m=>{ m.userData.ring.lookAt(camera.position); const s = (state.sel===m.userData.sys.id ? 1.6 : 1)*pulse; m.userData.ring.scale.setScalar(s); });
+  controls.update();
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+setSceneBg(); resize(); applyVisibility(); setCad(false);
+select("filter", false);
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>
